@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台南兩天一夜小旅行</title>
+<!-- 字型：Google Fonts「Huninn」（粉圓體風格），並提供系統字型備援 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* ===== 設計 token：顏色、線框、圓角 ===== */
+:root{
+  --paper:#FFFCF6;   /* 和紙白底色 */
+  --ink:#3E3A39;     /* 墨灰（文字與 3px 粗線框） */
+  --coral:#F2A497;   /* 珊瑚粉 */
+  --yellow:#F6D27A;  /* 山吹黃 */
+  --aqua:#A8D3E6;    /* 水色 */
+  --green:#B9DAA5;   /* 若竹綠 */
+  --berry:#DA53BA;   /* 新增：莓果粉紫（用於點綴：必去圓點、插圖裝飾） */
+  --line:3px solid var(--ink);
+  --r:22px;          /* 大圓角 */
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.7;font-size:16px;
+  padding-top:calc(60px + env(safe-area-inset-top,0px));
+}
+section{max-width:620px;margin:0 auto;padding:28px 16px 8px}
+h2{font-size:22px;display:inline-block;padding:2px 16px;border:var(--line);border-radius:999px;margin-bottom:16px}
+.card{border:var(--line);border-radius:var(--r);background:var(--paper);padding:16px;margin-bottom:14px}
+
+/* ===== 頂端固定選單（可橫向捲動，手機友善） ===== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:10;background:var(--paper);
+  border-bottom:var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;
+  display:flex;gap:8px;overflow-x:auto;justify-content:safe center;
+}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:var(--line);border-radius:999px;padding:2px 14px;font-size:15px}
+nav a:nth-child(5n+1){background:var(--coral)}nav a:nth-child(5n+2){background:var(--yellow)}
+nav a:nth-child(5n+3){background:var(--aqua)}nav a:nth-child(5n+4){background:var(--green)}
+nav a:nth-child(5n){background:var(--coral)}
+nav a:focus-visible,button:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+
+/* ===== 首頁 ===== */
+#top{padding-top:16px}
+.hero{border:var(--line);border-radius:var(--r);overflow:hidden;background:var(--aqua)}
+.hero svg{display:block;width:100%;height:auto}
+.hero-text{background:var(--paper);border-top:var(--line);padding:14px 16px;text-align:center}
+.hero-text h1{font-size:30px;line-height:1.3}
+.hero-text p{font-size:14px}
+.count{display:inline-block;margin-top:10px;padding:4px 18px;border:var(--line);border-radius:999px;background:var(--yellow);font-size:18px}
+
+/* ===== 交通（航班）卡片 ===== */
+.ticket{display:flex;gap:12px;align-items:center}
+.ticket .tag-big{flex:none;width:64px;height:64px;border:var(--line);border-radius:50%;display:grid;place-items:center;font-size:15px;text-align:center;line-height:1.2}
+.ticket b{font-size:18px}.ticket small{display:block;font-size:13px}
+
+/* ===== 每日行程：日期切換 + 時間軸 ===== */
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tabs button{
+  flex:1;font:inherit;color:var(--ink);background:var(--paper);border:var(--line);
+  border-radius:var(--r);padding:8px 4px;cursor:pointer;line-height:1.3;
+}
+.tabs button[aria-selected="true"]{background:var(--yellow)}
+.tabs button span{display:block;font-size:13px}
+.tl{list-style:none;padding:0 0 0 22px;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;border-left:3px dashed var(--ink)}
+.tl li{position:relative;margin-bottom:14px}
+.tl li::before{content:"";position:absolute;left:-22px;top:18px;width:16px;height:16px;border:var(--line);border-radius:50%;background:var(--coral)}
+.tl li.must::before{background:var(--berry)}
+.tl .time{font-size:14px}
+.tl h3{font-size:18px;line-height:1.4}
+.tl p{font-size:14px}
+/* 切換日期時的彈跳動畫：由 JS 加上 .pop 觸發 */
+.pop .card{animation:bounce .55s cubic-bezier(.34,1.56,.64,1) both}
+.pop li:nth-child(2) .card{animation-delay:.06s}.pop li:nth-child(3) .card{animation-delay:.12s}
+.pop li:nth-child(4) .card{animation-delay:.18s}.pop li:nth-child(5) .card{animation-delay:.24s}
+@keyframes bounce{0%{transform:translateY(24px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+.tl .card{margin:4px 0 0;padding:10px 14px}
+
+/* 交通方式彩色小標籤、必去標籤 */
+.tag{display:inline-block;border:var(--line);border-radius:999px;padding:0 10px;font-size:13px;margin:4px 6px 0 0;line-height:1.5}
+.t-uber{background:var(--coral)}.t-bike{background:var(--yellow)}
+.t-walk{background:var(--green)}.t-train{background:var(--aqua)}
+.t-must{background:var(--coral);transform:rotate(-4deg)}
+
+/* ===== 可打勾清單 ===== */
+.chk{list-style:none;padding:0}
+.chk label{display:flex;gap:12px;align-items:center;padding:6px 0;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border:var(--line);border-radius:9px;background:var(--paper);display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--green)}
+.chk input:checked::after{content:"";width:6px;height:12px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.chk input:checked+span{text-decoration:line-through;opacity:.55}
+.hotel dt{font-size:14px;margin-top:6px}.hotel dd{font-size:17px}
+footer{text-align:center;font-size:13px;padding:28px 16px 40px}
+
+/* ===== 插圖的輕柔動畫 ===== */
+.cloud{animation:drift 9s ease-in-out infinite alternate}
+.cloud.c2{animation-duration:12s}
+.sun{animation:bob 4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.plane{animation:run 9s linear infinite}
+.snail{animation:crawl 12s ease-in-out infinite alternate}
+.flag{animation:wave 2.4s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}
+@keyframes drift{to{transform:translateX(30px)}}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.05)}}
+@keyframes run{from{transform:translateX(-170px)}to{transform:translateX(400px)}}
+@keyframes crawl{to{transform:translateX(26px)}}
+@keyframes wave{50%{transform:scaleX(.8) skewY(6deg)}}
+
+/* ===== 支援「減少動態效果」：關閉所有動畫與平滑捲動 ===== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 頂端固定選單 ===== -->
+<nav aria-label="主選單">
+  <a href="#top">首頁</a><a href="#ride">交通</a><a href="#plan">行程</a>
+  <a href="#todo">待辦</a><a href="#stay">住宿</a><a href="#before">出發前</a><a href="#pack">行李</a>
+</nav>
+
+<!-- ===== 首頁：SVG 插圖 + 標題 + 倒數 ===== -->
+<section id="top">
+  <div class="hero">
+    <!-- 插圖：台南意象（林百貨、飛機、聖誕樹、蝸牛、太陽與雲）。所有線條統一 3px 墨灰、圓角端點、平塗 -->
+    <svg viewBox="0 0 360 210" role="img" aria-label="台南插圖：林百貨、飛機、聖誕樹與蝸牛"
+         fill="none" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <circle class="sun" cx="298" cy="48" r="24" fill="#F6D27A"/>
+      <g class="cloud"><path d="M30 60h62a15 15 0 0 0-6-26 20 20 0 0 0-38 4 13 13 0 0 0-18 22z" fill="#FFFCF6"/></g>
+      <g class="cloud c2"><path d="M150 40h44a11 11 0 0 0-4-19 14 14 0 0 0-27 3 9 9 0 0 0-13 16z" fill="#FFFCF6"/></g>
+      <!-- 林百貨風格的白色老建築 -->
+      <rect x="118" y="88" width="104" height="88" rx="6" fill="#FFFCF6"/>
+      <rect x="140" y="62" width="60" height="26" rx="5" fill="#FFFCF6"/>
+      <path d="M150 62a20 20 0 0 1 40 0z" fill="#F2A497"/>
+      <path d="M170 42V28" /><path class="flag" d="M170 28h16l-5 5 5 5h-16" fill="#DA53BA"/>
+      <g fill="#A8D3E6"><rect x="130" y="100" width="18" height="22" rx="4"/><rect x="161" y="100" width="18" height="22" rx="4"/><rect x="192" y="100" width="18" height="22" rx="4"/>
+      <rect x="130" y="132" width="18" height="22" rx="4"/><rect x="192" y="132" width="18" height="22" rx="4"/></g>
+      <rect x="158" y="136" width="24" height="40" rx="12" fill="#F6D27A"/>
+      <!-- 聖誕樹（河樂廣場聖誕市集） -->
+      <path d="M62 170l24-44 24 44z" fill="#B9DAA5"/><path d="M70 146l16-30 16 30z" fill="#B9DAA5"/>
+      <path d="M86 116l3-8 6 2-5 5z" fill="#F6D27A"/><circle cx="80" cy="158" r="3" fill="#DA53BA"/><circle cx="96" cy="150" r="3" fill="#DA53BA"/>
+      <!-- 蝸牛（蝸牛巷） -->
+      <g class="snail"><ellipse cx="258" cy="168" rx="26" ry="7" fill="#B9DAA5"/>
+        <circle cx="262" cy="153" r="14" fill="#F6D27A"/><path d="M262 153a6 6 0 1 1 5 5"/>
+        <path d="M238 163l-6-14M243 162l-2-14"/></g>
+      <!-- 地面 + 鐵軌 -->
+      <rect x="-5" y="176" width="370" height="40" fill="#B9DAA5"/>
+      <path d="M-5 196h370" stroke-dasharray="10 8"/><!-- 地面虛線（跑道／道路） -->
+      <!-- 飛機（在天空由左向右緩慢飛過；內層 translate 把機身放到天空位置） -->
+      <g class="plane"><g transform="translate(0,-48)">
+        <path d="M20 74l-10-16h9l14 14z" fill="#F2A497"/>
+        <ellipse cx="42" cy="80" rx="36" ry="12" fill="#FFFCF6"/>
+        <path d="M40 88l-8 18h14l14-18z" fill="#F2A497"/>
+        <circle cx="34" cy="79" r="3" fill="#A8D3E6"/><circle cx="46" cy="79" r="3" fill="#A8D3E6"/><circle cx="58" cy="79" r="3" fill="#A8D3E6"/>
+      </g></g>
+    </svg>
+    <div class="hero-text">
+      <h1>台南兩天一夜小旅行</h1>
+      <p>12/6（日）– 12/7（一）｜吃吃逛逛慢慢走</p>
+      <div class="count" id="count" aria-live="polite">計算中…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 航班卡片：航班編號與座位資料待你補上 ===== -->
+<section id="ride">
+  <h2>航班資訊</h2>
+  <div class="card ticket">
+    <div class="tag-big" style="background:var(--aqua)">去程</div>
+    <div><b>12/6 11:30 台南火車站會合</b><small>航班／座位：待填入</small></div>
+  </div>
+  <div class="card ticket">
+    <div class="tag-big" style="background:var(--coral)">回程</div>
+    <div><b>12/7 16:00 台南火車站搭車</b><small>航班／座位：待填入　・　前往台南火車站：Uber</small></div>
+  </div>
+</section>
+
+<!-- ===== 每日行程：日期切換（tabs）+ 時間軸，內容由下方 JS 資料產生 ===== -->
+<section id="plan">
+  <h2>每日行程</h2>
+  <div class="tabs" role="tablist" aria-label="選擇日期"></div>
+  <ul class="tl" id="timeline" aria-live="polite"></ul>
+</section>
+
+<!-- ===== 待辦清單（行程中「待討論」的事項） ===== -->
+<section id="todo">
+  <h2>待辦清單</h2>
+  <div class="card"><ul class="chk" data-group="todo">
+    <li><label><input type="checkbox"><span>討論 12/6 晚餐吃什麼（千燈祭後）</span></label></li>
+    <li><label><input type="checkbox"><span>討論 12/7 午餐吃什麼</span></label></li>
+    <li><label><input type="checkbox"><span>決定去聖誕市集要騎 Ubike 還是 Go share</span></label></li>
+  </ul></div>
+</section>
+
+<!-- ===== 住宿資訊 ===== -->
+<section id="stay">
+  <h2>住宿資訊</h2>
+  <div class="card hotel"><dl>
+    <dt>飯店</dt><dd>路境行旅台南西門館</dd>
+    <dt>入住</dt><dd>12/6 13:30 先 check in、寄放行李</dd>
+    <dt>退房</dt><dd>12/7 11:00 check out</dd>
+  </dl></div>
+</section>
+
+<!-- ===== 出發前清單 ===== -->
+<section id="before">
+  <h2>出發前清單</h2>
+  <div class="card"><ul class="chk" data-group="before">
+    <li><label><input type="checkbox"><span>確認往返台南的車票</span></label></li>
+    <li><label><input type="checkbox"><span>Uber App 登入並綁定付款方式</span></label></li>
+    <li><label><input type="checkbox"><span>Ubike／Go share 註冊並綁定付款</span></label></li>
+    <li><label><input type="checkbox"><span>查看台南天氣預報</span></label></li>
+    <li><label><input type="checkbox"><span>手機與行動電源充飽電</span></label></li>
+  </ul></div>
+</section>
+
+<!-- ===== 行李清單 ===== -->
+<section id="pack">
+  <h2>行李清單</h2>
+  <div class="card"><ul class="chk" data-group="pack">
+    <li><label><input type="checkbox"><span>身分證、健保卡</span></label></li>
+    <li><label><input type="checkbox"><span>悠遊卡、錢包與現金</span></label></li>
+    <li><label><input type="checkbox"><span>手機、充電線、行動電源</span></label></li>
+    <li><label><input type="checkbox"><span>換洗衣物（一晚）、盥洗用品</span></label></li>
+    <li><label><input type="checkbox"><span>薄外套、雨具</span></label></li>
+    <li><label><input type="checkbox"><span>環保袋（裝伴手禮）</span></label></li>
+  </ul></div>
+</section>
+
+<footer>旅途愉快！台南見 ✈️</footer>
+
+<script>
+/* ===== 1. 行程資料：要改行程只需改這裡 =====
+   tags 的 k：uber／bike／walk／train（飛機） 對應四種顏色；must:true 會顯示「必去」並把圓點改成莓果色 */
+const DAYS = [
+  { date:"12/6", week:"週日", items:[
+    {t:"11:30", name:"台南火車站", note:"集合出發", tags:[{k:"train",l:"飛機"}]},
+    {t:"12:30", name:"葉家小卷米粉", note:"午餐", tags:[{k:"uber",l:"Uber"}], must:true},
+    {t:"13:30", name:"路境行旅台南西門館", note:"Check in、寄放行李", tags:[]},
+    {t:"14:00", name:"河樂廣場", note:"逛聖誕市集，吃「南都石頭燜烤玉米」", tags:[{k:"bike",l:"Ubike"},{k:"bike",l:"Go share"}], must:true},
+    {t:"17:30", name:"鹽埕出張所", note:"看千燈祭點燈、吃晚餐（待討論）", tags:[], must:true}
+  ]},
+  { date:"12/7", week:"週一", items:[
+    {t:"11:00", name:"Check out", note:"退房後出發逛景點", tags:[]},
+    {t:"逛", name:"西門淺草", note:"", tags:[{k:"walk",l:"步行"},{k:"bike",l:"Ubike"}]},
+    {t:"逛", name:"蝸牛巷", note:"", tags:[{k:"walk",l:"步行"},{k:"bike",l:"Ubike"}]},
+    {t:"逛", name:"林百貨", note:"", tags:[{k:"walk",l:"步行"},{k:"bike",l:"Ubike"}], must:true},
+    {t:"逛", name:"仰角舶物", note:"午餐待討論", tags:[{k:"walk",l:"步行"},{k:"bike",l:"Ubike"}]},
+    {t:"16:00", name:"台南火車站", note:"搭機回家", tags:[{k:"uber",l:"Uber（前往車站）"},{k:"train",l:"飛機"}]}
+  ]}
+];
+
+/* 使用者是否偏好減少動態效果（JS 端判斷，搭配 CSS 的 media query） */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== 2. 日期切換 + 時間軸 ===== */
+const tabsEl = document.querySelector(".tabs"), tlEl = document.getElementById("timeline");
+DAYS.forEach((d,i)=>{
+  const b = document.createElement("button");
+  b.setAttribute("role","tab");
+  b.innerHTML = d.date + "<span>" + d.week + "</span>";
+  b.onclick = () => showDay(i);
+  tabsEl.appendChild(b);
+});
+function showDay(i){
+  [...tabsEl.children].forEach((b,j)=>b.setAttribute("aria-selected", j===i));
+  tlEl.innerHTML = DAYS[i].items.map(it =>
+    '<li class="' + (it.must?"must":"") + '"><div class="time">' + it.t + '</div><div class="card">' +
+    '<h3>' + it.name + '</h3>' + (it.note?'<p>'+it.note+'</p>':'') +
+    (it.must?'<span class="tag t-must">必去</span>':'') +
+    it.tags.map(g=>'<span class="tag t-'+g.k+'">'+g.l+'</span>').join("") +
+    '</div></li>').join("");
+  /* 重新觸發彈跳動畫：先移除 class、強制 reflow，再加回去 */
+  if(!reduceMotion){ tlEl.classList.remove("pop"); void tlEl.offsetWidth; tlEl.classList.add("pop"); }
+}
+/* 預設顯示：旅程當天自動選當日，否則顯示第一天 */
+const today = new Date();
+showDay(today.getMonth()===11 && today.getDate()===7 ? 1 : 0);
+
+/* ===== 3. 出發倒數 =====
+   自動取「下一個 12/6 11:30」。若要固定年份，把 TRIP_YEAR 改成數字（例如 2026）。 */
+const TRIP_YEAR = null;
+function countdown(){
+  const now = new Date();
+  let y = TRIP_YEAR || now.getFullYear();
+  if(!TRIP_YEAR && now > new Date(y,11,7,23,59)) y++;      // 今年旅程已過 → 算明年
+  const start = new Date(y,11,6,11,30), end = new Date(y,11,7,23,59);
+  const el = document.getElementById("count");
+  if(now >= start && now <= end){ el.textContent = "旅程進行中，玩得開心！"; return; }
+  if(now > end){ el.textContent = "旅程結束，下次再出發！"; return; }
+  const ms = start - now, d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+  el.textContent = "距離出發還有 " + d + " 天 " + h + " 小時 " + m + " 分";
+}
+countdown(); setInterval(countdown, 60000);
+
+/* ===== 4. 可打勾清單：狀態存在 localStorage（無法使用時自動略過） ===== */
+document.querySelectorAll(".chk").forEach(ul=>{
+  ul.querySelectorAll("input").forEach((cb,i)=>{
+    const key = "tainan-" + ul.dataset.group + "-" + i;
+    try{ cb.checked = localStorage.getItem(key)==="1"; }catch(e){}
+    cb.onchange = () => { try{ localStorage.setItem(key, cb.checked?"1":"0"); }catch(e){} };
+  });
+});
+</script>
+</body>
+</html>
